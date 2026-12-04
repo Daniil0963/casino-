@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="sr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Рулетка Казино</title>
+    <title>Рулет</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -17,34 +17,24 @@
             margin: 0;
         }
 
-        h1 {
-            color: #f4d160;
-            margin-bottom: 10px;
-        }
-
-        .balance {
-            font-size: 1.2rem;
-            margin-bottom: 20px;
-        }
-
-        /* Рулетка */
+        /* Контејнер рулета */
         .wheel-container {
             position: relative;
-            width: 300px;
-            height: 300px;
-            margin-bottom: 25px;
+            width: 320px;
+            height: 320px;
+            margin-bottom: 30px;
         }
 
         .pointer {
             position: absolute;
-            top: -10px;
+            top: -12px;
             left: 50%;
             transform: translateX(-50%);
             width: 0;
             height: 0;
-            border-left: 15px solid transparent;
-            border-right: 15px solid transparent;
-            border-top: 25px solid #f4d160;
+            border-left: 14px solid transparent;
+            border-right: 14px solid transparent;
+            border-top: 24px solid #f4d160;
             z-index: 10;
         }
 
@@ -57,6 +47,7 @@
             transition: transform 4s cubic-bezier(0.15, 0.85, 0.35, 1.2);
             position: relative;
             overflow: hidden;
+            /* Секције без бројева (1 нула + 18 црвених + 18 црних) */
             background: conic-gradient(
                 #28a745 0deg 9.73deg,
                 #dc3545 9.73deg 19.46deg,
@@ -103,51 +94,26 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 60px;
-            height: 60px;
+            width: 70px;
+            height: 70px;
             background-color: #1b262c;
             border: 4px solid #f4d160;
             border-radius: 50%;
             z-index: 5;
         }
 
-        /* Панель ставок */
-        .controls {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 15px;
-            background: #0f4c75;
-            padding: 20px;
-            border-radius: 10px;
-        }
-
-        .bet-input {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        input[type="number"] {
-            width: 80px;
-            padding: 8px;
-            border-radius: 5px;
-            border: none;
-            font-size: 1rem;
-            text-align: center;
-        }
-
+        /* Дугмад */
         .buttons {
             display: flex;
-            gap: 10px;
+            gap: 12px;
         }
 
         button {
-            padding: 10px 20px;
-            font-size: 1rem;
+            padding: 14px 24px;
+            font-size: 1.1rem;
             font-weight: bold;
             border: none;
-            border-radius: 5px;
+            border-radius: 8px;
             cursor: pointer;
             transition: 0.2s;
             color: #fff;
@@ -159,25 +125,23 @@
         }
 
         .btn-red { background-color: #dc3545; }
-        .btn-black { background-color: #212529; }
         .btn-green { background-color: #28a745; }
+        .btn-black { background-color: #212529; }
 
         button:hover:not(:disabled) {
             transform: scale(1.05);
         }
 
         .message {
-            margin-top: 15px;
+            margin-top: 25px;
             font-size: 1.2rem;
             font-weight: bold;
             min-height: 30px;
+            text-align: center;
         }
     </style>
 </head>
 <body>
-
-    <h1>Европейская Рулетка</h1>
-    <div class="balance">Баланс: $<span id="balance">1000</span></div>
 
     <div class="wheel-container">
         <div class="pointer"></div>
@@ -186,22 +150,15 @@
         </div>
     </div>
 
-    <div class="controls">
-        <div class="bet-input">
-            <label for="betAmount">Ставка: $</label>
-            <input type="number" id="betAmount" value="50" min="10">
-        </div>
-        <div class="buttons">
-            <button class="btn-red" onclick="spin('red')">Красное (x2)</button>
-            <button class="btn-green" onclick="spin('green')">Зеро (x36)</button>
-            <button class="btn-black" onclick="spin('black')">Чёрное (x2)</button>
-        </div>
+    <div class="buttons">
+        <button class="btn-red" onclick="spin('red')">Црвено</button>
+        <button class="btn-green" onclick="spin('green')">Нула</button>
+        <button class="btn-black" onclick="spin('black')">Црно</button>
     </div>
 
     <div class="message" id="message"></div>
 
     <script>
-        // Стандартные числа рулетки (37 секторов: 0–36)
         const numbers = [
             0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
             5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
@@ -209,35 +166,17 @@
 
         const redNumbers = [32, 19, 21, 25, 34, 27, 36, 30, 23, 5, 16, 1, 14, 9, 18, 7, 12, 3];
 
-        let balance = 1000;
         let currentRotation = 0;
         const wheel = document.getElementById('wheel');
         const message = document.getElementById('message');
-        const balanceEl = document.getElementById('balance');
 
         function spin(chosenColor) {
-            const betInput = document.getElementById('betAmount');
-            const betAmount = parseInt(betInput.value);
-
-            if (isNaN(betAmount) || betAmount <= 0) {
-                message.innerText = "Введите корректную сумму ставки!";
-                return;
-            }
-
-            if (betAmount > balance) {
-                message.innerText = "Недостаточно средств!";
-                return;
-            }
-
-            // Блокируем кнопки на время вращения
             toggleButtons(true);
-            message.innerText = "Шарик крутится...";
+            message.innerText = "Куглица се врти...";
 
-            // Полностью честный случайный выбор числа от 0 до 36
             const winningIndex = Math.floor(Math.random() * 37);
             const winningNumber = numbers[winningIndex];
 
-            // Определяем цвет выпавшего числа
             let winningColor = 'black';
             if (winningNumber === 0) {
                 winningColor = 'green';
@@ -245,35 +184,27 @@
                 winningColor = 'red';
             }
 
-            // Расчет угла для анимации
             const sectorAngle = 360 / 37;
-            // Угол выпавшего сектора + 5 полных оборотов (1800 deg)
             const targetAngle = (37 - winningIndex) * sectorAngle;
             currentRotation += 1800 + targetAngle - (currentRotation % 360);
 
             wheel.style.transform = `rotate(${currentRotation}deg)`;
 
-            // Подведение итогов после завершения анимации (4 секунды)
             setTimeout(() => {
                 if (chosenColor === winningColor) {
-                    let winMultiplier = winningColor === 'green' ? 36 : 2;
-                    let winAmount = betAmount * (winMultiplier - 1);
-                    balance += winAmount;
-                    message.innerText = `Выпало: ${winningNumber} (${getColorName(winningColor)}). Вы выиграли $${winAmount}! 🎉`;
+                    message.innerText = `Погодили сте! Пало је: ${getColorName(winningColor)} 🎉`;
                 } else {
-                    balance -= betAmount;
-                    message.innerText = `Выпало: ${winningNumber} (${getColorName(winningColor)}). Вы проиграли $${betAmount}. 😞`;
+                    message.innerText = `Промашај! Пало је: ${getColorName(winningColor)} 😞`;
                 }
 
-                balanceEl.innerText = balance;
                 toggleButtons(false);
             }, 4000);
         }
 
         function getColorName(color) {
-            if (color === 'red') return 'Красное';
-            if (color === 'black') return 'Чёрное';
-            return 'Зеро';
+            if (color === 'red') return 'Црвено';
+            if (color === 'black') return 'Црно';
+            return 'Нула';
         }
 
         function toggleButtons(disabled) {
